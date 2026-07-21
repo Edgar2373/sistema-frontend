@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "../../context/AuthContext";
 
 export default function Navbar({ onToggleSidebar, sidebarOpen }) {
   const navigate = useNavigate();
+  const { logout } = useAuthContext();
   const nombre = localStorage.getItem("nombre") || "Usuario";
   const rol = localStorage.getItem("rol") || "";
 
   const handleLogout = () => {
-    localStorage.clear();
+    logout();
     navigate("/login");
   };
 

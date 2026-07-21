@@ -1,7 +1,9 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { getPedidosPorRepartidor, actualizarPedido } from "../../services/pedidoService";
 import { getEstadosPedido } from "../../services/estadoPedidoService";
+import { useAuthContext } from "../../context/AuthContext";
 import StatusBadge from "../../components/common/StatusBadge";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 
@@ -10,6 +12,8 @@ function PanelRepartidor() {
   const [estados, setEstados] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actualizando, setActualizando] = useState(null);
+  const navigate = useNavigate();
+  const { logout } = useAuthContext();
   const nombre = localStorage.getItem("nombre") || "Repartidor";
   const repartidorId = localStorage.getItem("repartidorId");
 
@@ -102,7 +106,7 @@ function PanelRepartidor() {
                 <p className="text-xs sm:text-sm text-outline-variant truncate">Panel del Repartidor</p>
               </div>
             </div>
-            <button onClick={() => { localStorage.clear(); window.location.href = "/login"; }} className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:bg-surface-variant transition-colors text-on-primary shrink-0">
+            <button onClick={() => { logout(); navigate("/login"); }} className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:bg-surface-variant transition-colors text-on-primary shrink-0">
               <span className="material-symbols-outlined text-xl sm:text-2xl">logout</span>
               <span className="text-xs sm:text-sm font-medium">Salir</span>
             </button>
@@ -136,7 +140,7 @@ function PanelRepartidor() {
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <span className="text-xs sm:text-sm truncate max-w-[100px] sm:max-w-none">Hola, <strong>{nombre}</strong></span>
-            <button onClick={() => { localStorage.clear(); window.location.href = "/login"; }} className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:bg-surface-variant transition-colors text-on-primary">
+            <button onClick={() => { logout(); navigate("/login"); }} className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:bg-surface-variant transition-colors text-on-primary">
               <span className="material-symbols-outlined text-xl sm:text-2xl">logout</span>
               <span className="text-xs sm:text-sm font-medium">Salir</span>
             </button>
