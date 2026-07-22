@@ -8,6 +8,8 @@ import PedidoForm from "../../components/pedido/PedidoForm";
 import PedidoDetails from "../../components/pedido/PedidoDetails";
 import StatusBadge from "../../components/common/StatusBadge";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
+import DateFilter from "../../components/common/DateFilter";
+import useDateFilter from "../../hooks/useDateFilter";
 import api from "../../api/axiosConfig";
 
 function Pedidos() {
@@ -22,6 +24,7 @@ function Pedidos() {
   const [seleccionado, setSeleccionado] = useState(null);
   const [detallesPedido, setDetallesPedido] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { filtro: filtroFecha, cambiarFiltro: setFiltroFecha, filtrarPorFecha } = useDateFilter("fechaRegistro");
 
   const enviarWhatsApp = async (pedido) => {
     try {
@@ -71,15 +74,17 @@ function Pedidos() {
 
   useEffect(() => { cargar(); }, []);
 
-  const filtrados = pedidos.filter(p => {
-    const coincideEstado = filtroEstado ? p.estadoPedido?.nombreEstado === filtroEstado : true;
-    const coincideBusqueda = busqueda
-      ? String(p.idPedido).includes(busqueda) ||
-        p.cliente?.nombre?.toLowerCase().includes(busqueda.toLowerCase()) ||
-        p.direccionEntrega?.toLowerCase().includes(busqueda.toLowerCase())
-      : true;
-    return coincideEstado && coincideBusqueda;
-  });
+  const filtrados = pedidos
+    .filter(p => filtrarPorFecha(p))
+    .filter(p => {
+      const coincideEstado = filtroEstado ? p.estadoPedido?.nombreEstado === filtroEstado : true;
+      const coincideBusqueda = busqueda
+        ? String(p.idPedido).includes(busqueda) ||
+          p.cliente?.nombre?.toLowerCase().includes(busqueda.toLowerCase()) ||
+          p.direccionEntrega?.toLowerCase().includes(busqueda.toLowerCase())
+        : true;
+      return coincideEstado && coincideBusqueda;
+    });
 
   const handleActualizar = async (e) => {
     e.preventDefault();
@@ -154,6 +159,8 @@ function Pedidos() {
           ))}
         </select>
       </div>
+
+      <DateFilter filtro={filtroFecha} onCambioFiltro={setFiltroFecha} />
 
       <div className="bg-white border border-outline-variant rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
