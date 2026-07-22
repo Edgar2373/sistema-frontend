@@ -9,6 +9,8 @@ import { EMPRESA_CONFIG } from "../../utils/constans";
 import BoletaPreview from "../../components/boleta/BoletaPreview";
 import StatusBadge from "../../components/common/StatusBadge";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
+import DateFilter from "../../components/common/DateFilter";
+import useDateFilter from "../../hooks/useDateFilter";
 
 function Boletas() {
   const [boletas, setBoletas] = useState([]);
@@ -20,6 +22,7 @@ function Boletas() {
   const [detallesPedido, setDetallesPedido] = useState([]);
   const [pagoDetalle, setPagoDetalle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { filtro: filtroFecha, cambiarFiltro: setFiltroFecha, filtrarPorFecha } = useDateFilter("fechaEmision");
 
   const cargar = async () => {
     try {
@@ -34,14 +37,16 @@ function Boletas() {
 
   useEffect(() => { cargar(); }, []);
 
-  const filtradas = boletas.filter(b => {
-    if (!busqueda) return true;
-    return (
-      String(b.idBoleta).includes(busqueda) ||
-      String(b.pedido?.idPedido).includes(busqueda) ||
-      String(b.total).includes(busqueda)
-    );
-  });
+  const filtradas = boletas
+    .filter(b => filtrarPorFecha(b))
+    .filter(b => {
+      if (!busqueda) return true;
+      return (
+        String(b.idBoleta).includes(busqueda) ||
+        String(b.pedido?.idPedido).includes(busqueda) ||
+        String(b.total).includes(busqueda)
+      );
+    });
 
   const verDetalle = async (boleta) => {
     setSeleccionado(boleta);
@@ -124,6 +129,8 @@ function Boletas() {
           <p className="text-sm sm:text-base md:text-lg text-on-surface-variant mt-1">Boletas generadas automáticamente al registrar pedidos.</p>
         </div>
       </div>
+
+      <DateFilter filtro={filtroFecha} onCambioFiltro={setFiltroFecha} />
 
       <div className="mb-4">
         <div className="relative w-full sm:max-w-md">

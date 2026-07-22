@@ -1,7 +1,10 @@
 import api from "../api/axiosConfig";
 
-export const getPedidos = async () => {
-  const response = await api.get("/pedidos");
+export const getPedidos = async (fechaInicio, fechaFin) => {
+  const tieneRango = fechaInicio && fechaFin;
+  const response = await api.get(tieneRango ? "/pedidos/fechas" : "/pedidos", {
+    params: tieneRango ? { fechaInicio, fechaFin } : undefined,
+  });
   return response.data;
 };
 

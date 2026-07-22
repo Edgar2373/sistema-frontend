@@ -1,4 +1,5 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuthContext } from "../../context/AuthContext";
 
 const menuItems = [
   { label: "Dashboard", path: "/admin", icon: "📊" },
@@ -18,6 +19,8 @@ const menuItems = [
 
 function SideBar({ sidebarOpen, onClose }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuthContext();
 
   return (
     <aside
@@ -60,7 +63,7 @@ function SideBar({ sidebarOpen, onClose }) {
 
       <div className="mt-auto border-t border-outline-variant/20 p-4">
         <button
-          onClick={() => { localStorage.clear(); window.location.href = "/login"; }}
+          onClick={() => { logout(); navigate("/login"); }}
           className="flex items-center gap-3 text-outline-variant hover:text-on-primary px-4 py-3 transition-colors w-full"
         >
           <span className="material-symbols-outlined">logout</span>

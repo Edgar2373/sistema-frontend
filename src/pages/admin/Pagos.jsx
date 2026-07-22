@@ -4,6 +4,8 @@ import { getPagos, actualizarPago } from "../../services/pagoService";
 import { subirEvidenciaPago } from "../../lib/supabase";
 import { METODOS_PAGO } from "../../utils/constans";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
+import DateFilter from "../../components/common/DateFilter";
+import useDateFilter from "../../hooks/useDateFilter";
 
 function Pagos() {
   const [pagos, setPagos] = useState([]);
@@ -13,6 +15,7 @@ function Pagos() {
   const [loading, setLoading] = useState(true);
   const [subiendo, setSubiendo] = useState(null);
   const fileInputRef = useRef({});
+  const { filtro: filtroFecha, cambiarFiltro: setFiltroFecha, filtrarPorFecha } = useDateFilter("fechaPago");
 
   const cargar = async () => {
     try {
@@ -27,16 +30,18 @@ function Pagos() {
 
   useEffect(() => { cargar(); }, []);
 
-  const filtrados = pagos.filter(p => {
-    const coincideEstado = filtroEstado ? p.estadoPago === filtroEstado : true;
-    const coincideBusqueda = busqueda
-      ? String(p.idPago).includes(busqueda) ||
-        p.metodoPago?.toLowerCase().includes(busqueda.toLowerCase()) ||
-        p.referenciaTransaccion?.toLowerCase().includes(busqueda.toLowerCase()) ||
-        String(p.boleta?.idBoleta).includes(busqueda)
-      : true;
-    return coincideEstado && coincideBusqueda;
-  });
+  const filtrados = pagos
+    .filter(p => filtrarPorFecha(p))
+    .filter(p => {
+      const coincideEstado = filtroEstado ? p.estadoPago === filtroEstado : true;
+      const coincideBusqueda = busqueda
+        ? String(p.idPago).includes(busqueda) ||
+          p.metodoPago?.toLowerCase().includes(busqueda.toLowerCase()) ||
+          p.referenciaTransaccion?.toLowerCase().includes(busqueda.toLowerCase()) ||
+          String(p.boleta?.idBoleta).includes(busqueda)
+        : true;
+      return coincideEstado && coincideBusqueda;
+    });
 
   const handleMetodoPago = async (pago, nuevoMetodo) => {
     if (!nuevoMetodo) return;
@@ -101,6 +106,8 @@ function Pagos() {
       {error && (
         <div className="bg-red-50 border border-red-300 text-red-700 text-sm rounded-lg p-3 mb-4">{error}</div>
       )}
+
+      <DateFilter filtro={filtroFecha} onCambioFiltro={setFiltroFecha} />
 
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="relative flex-1">
