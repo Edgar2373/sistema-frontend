@@ -17,6 +17,11 @@ function Pagos() {
   const fileInputRef = useRef({});
   const { filtro: filtroFecha, cambiarFiltro: setFiltroFecha, filtrarPorFecha } = useDateFilter("fechaPago");
 
+  const fechaLocal = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
   const cargar = async () => {
     try {
       const p = await getPagos();
@@ -49,7 +54,7 @@ function Pagos() {
       await actualizarPago(pago.idPago, {
         metodoPago: nuevoMetodo,
         estadoPago: pago.estadoPago,
-        fechaPago: pago.fechaPago || new Date().toISOString().split("T")[0],
+        fechaPago: pago.fechaPago || fechaLocal(),
         referenciaTransaccion: pago.referenciaTransaccion || `REF-${pago.idPago}`,
         boleta: { idBoleta: pago.boleta?.idBoleta },
       });
@@ -72,7 +77,7 @@ function Pagos() {
       await actualizarPago(pago.idPago, {
         metodoPago: pago.metodoPago,
         estadoPago: "PAGADO",
-        fechaPago: new Date().toISOString().split("T")[0],
+        fechaPago: fechaLocal(),
         referenciaTransaccion: pago.referenciaTransaccion || `EVID-${pago.idPago}`,
         boleta: { idBoleta: pago.boleta?.idBoleta },
         urlEvidencia: url,
